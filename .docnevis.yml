@@ -1,0 +1,285 @@
+# DocNevis configuration (pages added by `docnevis generate`).
+
+version: 1
+code:
+  repo: .
+  max_file_bytes: null
+docs:
+  repo: .
+  branch: main
+  root: ./
+  extensions:
+  - .md
+  - .mdx
+  - .rst
+  - .adoc
+  - .txt
+  include: []
+llm:
+  providers:
+    claude:
+      type: anthropic
+      base_url: null
+      api_key_env: null
+      executable: null
+      timeout: 600.0
+      threads: null
+      input_tps: null
+      output_tps: null
+  route:
+    rules:
+      provider: claude
+      model: claude-opus-5-5
+      effort: high
+      max_tokens: 16000
+      max_input_tokens: null
+    write:
+      provider: claude
+      model: claude-opus-5-5
+      effort: medium
+      max_tokens: 16000
+      max_input_tokens: null
+    read:
+      provider: claude
+      model: claude-haiku-5-5
+      effort: low
+      max_tokens: 16000
+      max_input_tokens: null
+  privacy: allow-remote
+  budget:
+    max_usd_per_run: 2.0
+    max_tokens_per_run: null
+  cache: true
+fact_types:
+  public_api_function:
+    describe: A function declared in a public header (non-static prototype) that forms the library's C
+      API, with its signature and purpose.
+    fields:
+    - name
+    - signature
+    - return_type
+    - header
+    - description
+    field_help:
+      signature: the full C prototype
+      return_type: the C return type
+      header: the public header that declares it
+      description: what the function does, in one sentence
+    look_in:
+    - include/*.h
+  public_type:
+    describe: A struct, enum, or typedef declared in a public header that callers of the API use, including
+      enum values such as error/status codes.
+    fields:
+    - name
+    - kind
+    - members
+    - header
+    field_help:
+      kind: struct, enum, typedef or opaque struct
+      members: member or enumerator names, comma-separated
+      header: the public header that declares it
+    look_in:
+    - include/*.h
+  store_command:
+    describe: A command keyword the kvstore command parser/dispatcher accepts (e.g. string comparisons
+      or table entries in the command handler), with its arguments and behavior.
+    fields:
+    - name
+    - arguments
+    - description
+    - response
+    field_help:
+      arguments: the arguments it takes, e.g. <key> <value>
+      description: what the command does, in one sentence
+      response: what it prints on success
+    look_in:
+    - src/command.c
+    - include/command.h
+  cli_usage:
+    describe: Command-line arguments, options, or usage strings handled by the kvstore executable's main
+      function.
+    fields:
+    - name
+    - argument
+    - default
+    - description
+    field_help:
+      argument: the value it takes, if any
+      default: what is used when it is not given
+      description: what it does, in one sentence
+    look_in:
+    - src/main.c
+  persistence_format:
+    describe: Details of how the store is saved to and loaded from disk, such as file names, record layout,
+      and delimiters or escaping rules.
+    fields:
+    - name
+    - file
+    - format
+    - description
+    field_help:
+      file: the source file that implements it
+      format: the exact text layout, e.g. a printf format
+      description: what it is, in one sentence
+    look_in:
+    - src/persist.c
+    - include/persist.h
+  make_target:
+    describe: A Makefile target or overridable variable (e.g. CC, CFLAGS) that users invoke or set to
+      build, test, or clean the project.
+    fields:
+    - name
+    - kind
+    - default
+    - description
+    field_help:
+      kind: target or variable
+      default: the default value (variables only)
+      description: what it does, in one sentence
+    look_in:
+    - Makefile
+mappings:
+- docs: README.md
+  facts:
+  - make_target
+  - cli_usage
+  managed:
+  - id: readme-make-target
+    template: table
+    fact_type: make_target
+    columns:
+    - header: Name
+      value: '`{{ name }}`'
+    - header: Kind
+      value: '{{ fields.kind }}'
+    - header: Default
+      value: '{{ fields.default }}'
+    - header: Description
+      value: '{{ fields.description }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  - id: readme-cli-usage
+    template: table
+    fact_type: cli_usage
+    columns:
+    - header: Name
+      value: '`{{ name }}`'
+    - header: Argument
+      value: '{{ fields.argument }}'
+    - header: Default
+      value: '{{ fields.default }}'
+    - header: Description
+      value: '{{ fields.description }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  display_names: {}
+- docs: docs/commands.adoc
+  facts:
+  - store_command
+  managed:
+  - id: commands-store-command
+    template: table
+    fact_type: store_command
+    columns:
+    - header: Command
+      value: '`{{ name }}`'
+    - header: Arguments
+      value: '{{ fields.arguments }}'
+    - header: Description
+      value: '{{ fields.description }}'
+    - header: Response
+      value: '{{ fields.response }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  display_names: {}
+- docs: docs/api.adoc
+  facts:
+  - public_api_function
+  - public_type
+  managed:
+  - id: api-public-type
+    template: table
+    fact_type: public_type
+    columns:
+    - header: Name
+      value: '`{{ name }}`'
+    - header: Kind
+      value: '{{ fields.kind }}'
+    - header: Members
+      value: '{{ fields.members }}'
+    - header: Header
+      value: '{{ fields.header }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  - id: api-public-api-function
+    template: table
+    fact_type: public_api_function
+    columns:
+    - header: Name
+      value: '`{{ name }}`'
+    - header: Signature
+      value: '{{ fields.signature }}'
+    - header: Returns
+      value: '{{ fields.return_type }}'
+    - header: Header
+      value: '{{ fields.header }}'
+    - header: Description
+      value: '{{ fields.description }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  display_names: {}
+- docs: docs/persistence.adoc
+  facts:
+  - persistence_format
+  managed:
+  - id: persistence-persistence-format
+    template: table
+    fact_type: persistence_format
+    columns:
+    - header: Name
+      value: '`{{ name }}`'
+    - header: File
+      value: '{{ fields.file }}'
+    - header: Format
+      value: '{{ fields.format }}'
+    - header: Description
+      value: '{{ fields.description }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  display_names: {}
+recipes:
+  enabled: true
+  verify_changed: true
+ai_docs:
+  out: ai-docs/
+  agents_md: true
+  claude_md: true
+  llms_txt: true
+  llms_full: true
+  cards:
+    enabled: true
+    model: claude-haiku-5-5
+    provider: null
+    effort: null
+    per: module
+    max_tokens: 1500
+    max_module_files: 12
+delivery:
+  mode: report
+  labels:
+  - documentation
+  - docnevis
+  check_run: docs-impact

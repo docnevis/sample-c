@@ -6,13 +6,13 @@ the text outside them freely.
 
 ## Overview
 
-<!-- docnevis:begin id=agents-overview source=30240c94095025f5 -->
+<!-- docnevis:begin id=agents-overview source=c81db4eeb50bf045 -->
 kvstore is a small in-memory key-value store written in C11 for POSIX systems. It can save its data to a file and load it back, and it can be used through an interactive command interpreter (the `kvstore` executable) or as a C library. Public headers such as `kvstore.h`, `persist.h` and `command.h` live in `include/`. Library sources live in `src/`: `src/kvstore.c` is the core store, `src/persist.c` handles the data file, `src/command.c` parses and runs commands, and `src/main.c` is the executable's entry point and read-eval-print loop. Tests are in `test/test_kvstore.c`, which is linked against the library objects. All code is compiled with `-std=c11 -Wall -Wextra -Wpedantic` and should stay warning-free.
 <!-- docnevis:end -->
 
 ## Commands
 
-<!-- docnevis:begin id=agents-commands source=30240c94095025f5 -->
+<!-- docnevis:begin id=agents-commands source=c81db4eeb50bf045 -->
 - `make`: Build the kvstore executable
 - `make test`: Build and run tests
 - `make check`: Build executable and run tests
@@ -25,7 +25,7 @@ kvstore is a small in-memory key-value store written in C11 for POSIX systems. I
 
 <!-- docnevis:begin id=agents-layout -->
 - `./` (2 files, top level): Root build configuration for the `kvstore` C project: a Makefile that builds the `kvstore` executable and a test binary, plus a .gitignore for build outputs... ([card](ai-docs/cards/root.md))
-- `.github/` (1 file): A GitHub Actions workflow that runs the docnevis action to check documentation on pull requests and to open or update a pull request with doc fixes after... ([card](ai-docs/cards/github.md))
+- `.github/` (2 files): A GitHub Actions workflow that runs the docnevis action to check documentation on pull requests and to open or update a pull request with doc fixes after... ([card](ai-docs/cards/github.md))
 - `include/` (3 files): Public C headers for a string key-value store (kvstore), its persistence (save/load to a path), and a line-based command layer that parses and executes... ([card](ai-docs/cards/include.md))
 - `src/` (4 files): A small C key-value store with an interactive shell (REPL or stdin script), an in-memory chained hash table, and a text file format for SAVE/LOAD. ([card](ai-docs/cards/src.md))
 - `test/` (1 file): Standalone C test driver for the kvstore module. ([card](ai-docs/cards/test.md))

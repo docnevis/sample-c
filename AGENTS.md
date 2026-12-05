@@ -6,13 +6,13 @@ the text outside them freely.
 
 ## Overview
 
-<!-- docnevis:begin id=agents-overview source=c81db4eeb50bf045 -->
+<!-- docnevis:begin id=agents-overview source=a30f4ef676b8f76b -->
 kvstore is a small in-memory key-value store written in C11 for POSIX systems. It can save its data to a file and load it back, and it can be used through an interactive command interpreter (the `kvstore` executable) or as a C library. Public headers such as `kvstore.h`, `persist.h` and `command.h` live in `include/`. Library sources live in `src/`: `src/kvstore.c` is the core store, `src/persist.c` handles the data file, `src/command.c` parses and runs commands, and `src/main.c` is the executable's entry point and read-eval-print loop. Tests are in `test/test_kvstore.c`, which is linked against the library objects. All code is compiled with `-std=c11 -Wall -Wextra -Wpedantic` and should stay warning-free.
 <!-- docnevis:end -->
 
 ## Commands
 
-<!-- docnevis:begin id=agents-commands source=c81db4eeb50bf045 -->
+<!-- docnevis:begin id=agents-commands source=a30f4ef676b8f76b -->
 - `make`: Build the kvstore executable
 - `make test`: Build and run tests
 - `make check`: Build executable and run tests

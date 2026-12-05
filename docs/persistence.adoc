@@ -1,0 +1,59 @@
+= Persistence file format
+
+How the store is saved to and loaded from disk.
+
+== How saving and loading work
+
+The store is saved as a single file. It starts with a one-line text header, followed by one record per entry.
+
+**Header.** The first line holds the magic string `KVSTORE`, the format version (`PERSIST_VERSION`, currently `1`) and the number of entries, separated by spaces and ending in a newline:
+
+----
+KVSTORE 1 <count>
+----
+
+**Records.** For each entry, `write_record` writes a line with the key length and the value length in bytes. The raw key bytes and raw value bytes follow directly, then a trailing newline:
+
+----
+<key_length> <value_length>
+<key bytes><value bytes>
+----
+
+Nothing is escaped. The two lengths mark where each field ends, so keys and values may contain spaces or newlines. They cannot contain NUL bytes: lengths come from `strlen`, and `read_field` rejects any field that contains a zero byte.
+
+**Atomic save.** `kv_save` doesn't write to the target path directly. It writes the whole file to `<path>.tmp` (the name comes from `temporary_path_for`), closes it, and then calls `rename` to put it in place of the target. If any step fails (header, a record, close or rename), the temporary file is removed and `kv_save` returns `KV_EIO`. The target file is not modified. An invalid store or an empty path returns `KV_EINVAL`. If memory for the temporary file name can't be allocated, `kv_save` returns `KV_ENOMEM`.
+
+**Field limits.** On load, a key length of 0 is rejected. So is any key or value length above `PERSIST_MAX_FIELD_LENGTH` (2^24 bytes, 16 MiB).
+
+**Loading and errors.** `kv_load` opens the file in binary mode. A missing file returns `KV_ENOTFOUND`, and any other open failure returns `KV_EIO`. The contents are parsed into a temporary staging store, never directly into the target. `read_store` returns `KV_EFORMAT` in any of these cases:
+
+* the header is malformed
+* the magic string is not `KVSTORE`
+* the version is not `1`
+* a record is malformed or truncated
+* a key appears twice
+* fewer records are present than the header count
+* extra data follows the last record
+
+A read error on the file returns `KV_EIO`.
+
+If parsing fails, the target store is not modified. Only after a successful parse is the target cleared and every staged entry copied into it. If a copy fails at that point, `kv_load` returns `KV_ENOMEM`. The target has already been cleared by then, so it may hold only some of the entries.
+
+== Format details
+
+// docnevis:begin id=persistence-persistence-format
+|===
+|Name |File |Format |Description
+
+|`kv_load` |src/persist.c |reads the format written by kv_save: header "KVSTORE 1 <count>\n" followed by count records |Loads a store from the given path into a staging store and copies it into the target only if parsing succeeds.
+|`kv_save` |src/persist.c |header "%s %u %zu\n" (PERSIST_MAGIC, PERSIST_VERSION, record count), followed by one record per entry as written by write_record |Saves the store to the given path by writing a temporary file and renaming it over the target.
+|`PERSIST_MAGIC` |src/persist.c |KVSTORE |Magic string that identifies a store file at the start of its header.
+|`PERSIST_MAX_FIELD_LENGTH` |src/persist.c |((size_t)1 << 24) |Maximum allowed length in bytes for a key or value field when reading a store file.
+|`PERSIST_VERSION` |src/persist.c |1u |Format version number written into and checked against the store file header.
+|`read_field` |src/persist.c |exactly <length> raw bytes, no delimiter, NUL-terminated in memory |Reads a fixed-length raw field from the file and rejects fields containing embedded NUL bytes.
+|`read_record` |src/persist.c |"%zu %zu" then "\n", key bytes (key length 1 to 2^24), value bytes (length up to 2^24), then "\n" |Reads one key/value record and inserts it into the target store, rejecting duplicates and malformed lengths.
+|`read_store` |src/persist.c |"%7s %u %zu" then "\n" header (magic KVSTORE, version 1, record count), followed by that many records, then end of file |Parses the file header and reads the declared number of records, failing if extra data follows.
+|`temporary_path_for` |src/persist.c |<path>.tmp |Builds the temporary file path used during saving by appending a fixed suffix to the target path.
+|`write_record` |src/persist.c |"%zu %zu\n" then raw key bytes, raw value bytes, then "\n" |Writes one key/value pair to the open store file as a length header followed by the raw key and value bytes.
+|===
+// docnevis:end

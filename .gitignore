@@ -1,0 +1,5 @@
+/kvstore
+build/
+
+# DocNevis cache of AI answers (the rest of .docnevis/ is committed)
+.docnevis/cache/

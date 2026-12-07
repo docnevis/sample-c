@@ -1,6 +1,8 @@
 #include "command.h"
 
 #include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -280,6 +282,30 @@ static command_result handle_append(command_context *context, int argc, char **a
     return COMMAND_CONTINUE;
 }
 
+static command_result handle_incr(command_context *context, int argc, char **argv)
+{
+    (void)argc;
+    const char *old = "0";
+    if (kv_get(context->store, argv[1], &old) != KV_OK) {
+        old = "0";
+    }
+    char *end = NULL;
+    errno = 0;
+    long long number = strtoll(old, &end, 10);
+    if (*old == '\0' || *end != '\0' || errno == ERANGE || number == LLONG_MAX) {
+        fputs("ERR value is not an integer or out of range\n", context->out);
+        return COMMAND_CONTINUE;
+    }
+    char text[32];
+    snprintf(text, sizeof text, "%lld", number + 1);
+    if (kv_set(context->store, argv[1], text) != KV_OK) {
+        fputs("ERR cannot store the value\n", context->out);
+        return COMMAND_CONTINUE;
+    }
+    fprintf(context->out, "%s\n", text);
+    return COMMAND_CONTINUE;
+}
+
 static command_result handle_ping(command_context *context, int argc, char **argv)
 {
     (void)argc;
@@ -329,6 +355,7 @@ static const command_spec COMMANDS[] = {
     {"TOUCH", 1, 1, "TOUCH <key>", handle_touch},
     {"LEN", 1, 1, "LEN <key>", handle_len},
     {"APPEND", 2, 2, "APPEND <key> <value>", handle_append},
+    {"INCR", 1, 1, "INCR <key>", handle_incr},
     {"MOVE", 2, 2, "MOVE <old> <new>", handle_rename},
     {"KEYS", 0, 1, "KEYS [prefix]", handle_keys},
     {"COUNT", 0, 0, "COUNT", handle_count},

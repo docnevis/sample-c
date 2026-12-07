@@ -266,6 +266,9 @@ static void test_command_execution(void)
         "TOUCH fresh",
         "GET",
         "FLY away",
+        "INCR counter",
+        "INCR counter",
+        "INCR vegetable",
     };
 
     char *output = run_commands(store, inputs, sizeof inputs / sizeof inputs[0]);
@@ -287,7 +290,10 @@ static void test_command_execution(void)
                  "1\n"
                  "0\n"
                  "ERR usage: GET <key>\n"
-                 "ERR unknown command 'FLY'\n");
+                 "ERR unknown command 'FLY'\n"
+                 "1\n"
+                 "2\n"
+                 "ERR value is not an integer or out of range\n");
 
     free(output);
     kv_destroy(store);

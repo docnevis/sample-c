@@ -6,13 +6,13 @@ the text outside them freely.
 
 ## Overview
 
-<!-- docnevis:begin id=agents-overview source=539cc2648e8f06d0 -->
+<!-- docnevis:begin id=agents-overview source=8f827798611a206e -->
 kvstore is a small in-memory key-value store written in C11 for POSIX systems. It can save its data to a file and load it back, and it can be used through an interactive command interpreter (the `kvstore` executable) or as a C library. Public headers such as `kvstore.h`, `persist.h` and `command.h` live in `include/`. Library sources live in `src/`: `src/kvstore.c` is the core store, `src/persist.c` handles the data file, `src/command.c` parses and runs commands, and `src/main.c` is the executable's entry point and read-eval-print loop. Tests are in `test/test_kvstore.c`, which is linked against the library objects. All code is compiled with `-std=c11 -Wall -Wextra -Wpedantic` and should stay warning-free.
 <!-- docnevis:end -->
 
 ## Commands
 
-<!-- docnevis:begin id=agents-commands source=539cc2648e8f06d0 -->
+<!-- docnevis:begin id=agents-commands source=8f827798611a206e -->
 - `make`: Build the kvstore executable
 - `make test`: Build and run tests
 - `make check`: Build executable and run tests
@@ -38,8 +38,8 @@ kvstore is a small in-memory key-value store written in C11 for POSIX systems. I
   `command_execute`, `command_line_free`, `command_parse`, `kv_capacity`, `kv_clear`, `kv_count`, `kv_create`, `kv_delete`, `kv_destroy`, `kv_exists`, `kv_foreach`, `kv_get`, `kv_load`, `kv_rename`, `kv_save`, `kv_set`, `kv_status_message`, `kv_touch`
 - **public_type** (6): A struct, enum, or typedef declared in a public header that callers of the API use, including enum values such as error/status codes. Documented in `docs/api.adoc`.
   `command_context`, `command_line`, `command_result`, `kv_status`, `kv_store`, `kv_visitor`
-- **store_command** (16): A command keyword the kvstore command parser/dispatcher accepts (e.g. string comparisons or table entries in the command handler), with its arguments and behavior. Documented in `docs/commands.adoc`.
-  `APPEND`, `CLEAR`, `COUNT`, `DEL`, `EXISTS`, `GET`, `HELP`, `KEYS`, `LEN`, `LOAD`, `MOVE`, `PING`, `QUIT`, `SAVE`, `SET`, `TOUCH`
+- **store_command** (17): A command keyword the kvstore command parser/dispatcher accepts (e.g. string comparisons or table entries in the command handler), with its arguments and behavior. Documented in `docs/commands.adoc`.
+  `APPEND`, `CLEAR`, `COUNT`, `DEL`, `EXISTS`, `GET`, `HELP`, `INCR`, `KEYS`, `LEN`, `LOAD`, `MOVE`, `PING`, `QUIT`, `SAVE`, `SET`, `TOUCH`
 - **cli_usage** (3): Command-line arguments, options, or usage strings handled by the kvstore executable's main function. Documented in `README.md`.
   `--help`, `-h`, `data_path`
 - **persistence_format** (10): Details of how the store is saved to and loaded from disk, such as file names, record layout, and delimiters or escaping rules. Documented in `docs/api.adoc`, `docs/persistence.adoc`.

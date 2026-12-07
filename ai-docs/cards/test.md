@@ -1,7 +1,7 @@
 ---
 module: test/
 files: 1
-source: 5e5f366e9dc64f10
+source: 41e830c27c370599
 generated_by: DocNevis (claude-haiku-5-5)
 ---
 
@@ -38,5 +38,6 @@ Each test_* function creates its own kv_store, performs operations, and records 
 - kv_rename must replace an existing destination key, return KV_EINVAL for an empty new name, and return KV_OK when old and new names are equal. test_rename checks all three.
 - test_resize_keeps_entries requires capacity to grow past its initial value of 4 after 1000 inserts.
 - kv_foreach returns 1 when the callback returns non-zero, which stops iteration early.
+- kv_touch creates a missing key with an empty value and sets created to 1. For an existing key it leaves the value unchanged and sets created to 0. An empty key returns KV_EINVAL with created left at 0.
 - Persistence files are written to work_dir and removed only on the normal path. A crash can leave them behind.
 - No registration mechanism exists. A new test must be added to main by hand, and it must be called there to run.

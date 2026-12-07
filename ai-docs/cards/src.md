@@ -1,7 +1,7 @@
 ---
 module: src/
 files: 4
-source: 61fbccdc734dea14
+source: a5bafe36af92113c
 generated_by: DocNevis (claude-haiku-5-5)
 ---
 
@@ -23,7 +23,7 @@ A small C key-value store with an interactive shell (REPL or stdin script), an i
 - kvstore.h: kv_create, kv_destroy, kv_set, kv_get, kv_delete, kv_rename, kv_exists, kv_count, kv_capacity, kv_clear, kv_foreach (visitor returns nonzero to stop), kv_status_message, kv_status codes (KV_OK, KV_ENOTFOUND, KV_ENOMEM, KV_EINVAL, KV_EIO, KV_EFORMAT)
 - persist.h: kv_save(store, path), kv_load(store, path)
 - command.h: command_parse, command_line_free, command_execute, command_context {store, default_path, out}, command_result (COMMAND_CONTINUE, COMMAND_QUIT), COMMAND_MAX_ARGS
-- Shell commands (case-insensitive): SET key value; GET key; DEL key [key ...]; EXISTS key; TOUCH key; LEN key; APPEND key value; MOVE old new; KEYS [prefix]; COUNT; PING; CLEAR; SAVE [path]; LOAD [path]; HELP; QUIT
+- Shell commands (case-insensitive): SET key value; GET key; DEL key [key ...]; EXISTS key; TOUCH key; LEN key; APPEND key value; INCR key; MOVE old new; KEYS [prefix]; COUNT; PING; CLEAR; SAVE [path]; LOAD [path]; HELP; QUIT
 - CLI: 'main [data-file]' (data_path is stored as context default_path), -h/--help prints usage
 
 ## How it works
@@ -33,7 +33,7 @@ main creates an empty store and loads the optional data file. A missing file (KV
 ## Watch out for
 
 - Handlers read argv[1] and argv[2] without checks. This is safe only because command_execute enforces min_args and max_args. Any new command needs an accurate spec.
-- APPEND and LOAD-style handlers print errors themselves: APPEND writes 'ERR out of memory' or 'ERR cannot store the value' directly rather than through print_status, so keep that output consistent if you change it.
+- APPEND and INCR print errors themselves: APPEND writes 'ERR out of memory' or 'ERR cannot store the value', and INCR writes 'ERR value is not an integer or out of range' or 'ERR cannot store the value', both directly rather than through print_status, so keep that output consistent if you change it.
 - LEN returns 0 both for a missing key and for an empty value, so it cannot tell them apart. APPEND on a missing key creates it.
 - APPEND with an empty key (for example a quoted empty token) fails in kv_set with EINVAL and prints 'ERR cannot store the value'.
 - kv_load clears the target before copying staged entries. If the copy hits out-of-memory, the store is left partially filled and KV_ENOMEM is returned. The file read itself is atomic.

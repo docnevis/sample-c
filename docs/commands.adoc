@@ -64,6 +64,11 @@ After an error the session keeps going. Every handler returns `COMMAND_CONTINUE`
 |Prints the usage line for every available command.
 |One usage line per command, each indented by two spaces.
 
+|`INCR`
+|<key>
+|Increments the integer value stored under a key by one.
+|The new value on its own line.
+
 |`KEYS`
 |[prefix]
 |Lists stored keys, optionally only those starting with the given prefix, in sorted order.

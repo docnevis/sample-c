@@ -1,0 +1,117 @@
+= Interactive commands
+
+Every command the kvstore interpreter accepts, with its arguments and its response.
+
+== How commands are parsed
+
+Each input line goes through two steps. `command_parse` splits it into words, and `command_execute` finds the command and runs it.
+
+**Splitting into words.** `command_parse` separates words on whitespace (anything `isspace` accepts). It skips leading and repeated whitespace, so a blank line gives zero words, and `command_execute` does nothing with it. A double quote (`"`) starts a quoted section that can contain spaces. The section ends at the next unescaped double quote. Inside quotes, a backslash escapes the next character: `\n`, `\t` and `\r` become a newline, tab and carriage return, and any other escaped character (such as a quote or a backslash) is kept as written. A quoted section can sit in the middle of a word, and the text on both sides stays part of the same word. Parsing fails with `KV_EINVAL` if a quote is never closed or the line has more than `COMMAND_MAX_ARGS` words. It fails with `KV_ENOMEM` if it can't allocate memory for the words. `command_line_free` frees the parsed line.
+
+**Dispatch.** The first word is the command name. `find_command` looks it up in the `COMMANDS` table with `strcasecmp`, so command names ignore case. Arguments such as keys and values are passed through unchanged. Each table entry sets the minimum and maximum number of arguments, not counting the command name. `command_execute` checks the count before it calls the handler.
+
+**Errors and responses.** Each response is written to the context's output stream and ends with a newline:
+
+* Unknown command: `ERR unknown command '<name>'`.
+* Wrong number of arguments: `ERR usage: ` followed by the command's usage string.
+* Commands that report a status (such as `SET`, `CLEAR`, `SAVE` and `LOAD`) use `print_status`. It prints `OK` on success, or `ERR` followed by the message from `kv_status_message`.
+
+After an error the session keeps going. Every handler returns `COMMAND_CONTINUE`, except `QUIT`, which returns `COMMAND_QUIT`.
+
+== Command reference
+
+// docnevis:begin id=commands-store-command
+[cols="4*"]
+[options="header"]
+|===
+|Command
+|Arguments
+|Description
+|Response
+
+|`APPEND`
+|<key> <value>
+|Appends the value to the existing value of the key, creating it if absent.
+|The length of the resulting value
+
+|`CLEAR`
+|none
+|Removes all keys from the store.
+|OK
+
+|`COUNT`
+|none
+|Reports how many keys are currently stored.
+|The number of stored keys.
+
+|`DEL`
+|<key> [key ...]
+|Deletes one or more keys from the store.
+|The number of keys that were removed.
+
+|`EXISTS`
+|<key>
+|Checks whether the given key is present in the store.
+|The result of the existence check as a number.
+
+|`GET`
+|<key>
+|Prints the value stored under the given key.
+|"<value>" with the stored value in double quotes, or (nil) if the key is not found.
+
+|`HELP`
+|none
+|Prints the usage line for every available command.
+|One usage line per command, each indented by two spaces.
+
+|`INCR`
+|<key>
+|Increments the integer value stored under a key by one.
+|The new value on its own line.
+
+|`KEYS`
+|[prefix]
+|Lists stored keys, optionally only those starting with the given prefix, in sorted order.
+|A numbered list of matching keys, one per line, or (empty) if none match.
+
+|`LEN`
+|<key>
+|Reports the length of the value stored under the given key.
+|The length of the value, or 0 if the key is missing
+
+|`LOAD`
+|[path]
+|Reads store contents from a file at the given path, or the default path if none is given.
+|OK
+
+|`MOVE`
+|<old> <new>
+|Renames a key to a new name in the store.
+|OK
+
+|`PING`
+|none
+|Checks that the server is responding.
+|PONG
+
+|`QUIT`
+|none
+|Ends the session by signaling the command loop to stop.
+|none
+
+|`SAVE`
+|[path]
+|Writes the store contents to a file at the given path, or the default path if none is given.
+|OK
+
+|`SET`
+|<key> <value>
+|Stores the given value under the given key in the store.
+|OK
+
+|`TOUCH`
+|<key>
+|Ensures a key exists, creating it if needed.
+|1 if the key was created, otherwise 0
+|===
+// docnevis:end

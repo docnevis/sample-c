@@ -1,0 +1,87 @@
+= C library API
+
+The public C API in include/ for embedding the key-value store, parsing and running commands.
+
+== Using the library
+
+The store's API is declared in `include/kvstore.h`. Saving and loading are declared separately in `include/persist.h`.
+
+**Lifecycle.** Call `kv_create` with an initial capacity to get a `kv_store *`. When you are done with it, pass it to `kv_destroy`. `kv_store` is an opaque type: the header only declares `typedef struct kv_store kv_store;`, so you can work with the store only through these functions.
+
+**Reading and writing.** `kv_set`, `kv_get` and `kv_delete` return a `kv_status`. `kv_exists` returns an `int` that tells you whether the key is present. `kv_count` returns how many entries the store holds, `kv_capacity` returns its current capacity, and `kv_clear` removes every entry.
+
+`kv_get` returns the value through a `const char **` out-parameter. Because the pointer is `const`, treat the string as read-only and owned by the store. Do not free it. The headers don't say whether `kv_set` copies the key and value, or how long a pointer returned by `kv_get` stays valid after the store changes. Check the implementation before you rely on either.
+
+**Iteration.** `kv_foreach` calls a `kv_visitor` for each pair. A visitor has the signature `int (*)(const char *key, const char *value, void *context)`. The `context` pointer you pass to `kv_foreach` is handed unchanged to every call, so you can use it to carry your own state. Both the visitor and `kv_foreach` return `int`. The headers don't define what those values mean, for example whether a non-zero return from the visitor stops the iteration.
+
+**Persistence.** `kv_save` writes a store to a file path, and `kv_load` reads from a path into an existing store. Both return a `kv_status`.
+
+**Status codes.** `KV_OK` is `0`. The error codes are `KV_ENOTFOUND`, `KV_ENOMEM`, `KV_EINVAL`, `KV_EIO` and `KV_EFORMAT`. To get a readable description of any status, call `kv_status_message`, which returns a `const char *`.
+
+[source,c]
+----
+#include "kvstore.h"
+#include "persist.h"
+
+kv_store *store = kv_create(16);
+const char *value = NULL;
+
+kv_status status = kv_set(store, "name", "alice");
+if (status == KV_OK)
+    status = kv_get(store, "name", &value);   /* value is read-only */
+if (status == KV_OK)
+    status = kv_save(store, "data.kv");
+/* on failure, kv_status_message(status) describes the error */
+
+kv_destroy(store);
+----
+
+== Types
+
+// docnevis:begin id=api-public-type
+|===
+|Name |Kind |Members |Header
+
+|`command_context` |struct |store, default_path, out |include/command.h
+|`command_line` |struct |argc, argv, buffer |include/command.h
+|`command_result` |enum |COMMAND_CONTINUE, COMMAND_QUIT |include/command.h
+|`kv_status` |enum |KV_OK, KV_ENOTFOUND, KV_ENOMEM, KV_EINVAL, KV_EIO, KV_EFORMAT |include/kvstore.h
+|`kv_store` |typedef |none |include/kvstore.h
+|`kv_visitor` |typedef |none |include/kvstore.h
+|===
+// docnevis:end
+
+== Functions
+
+// docnevis:begin id=api-public-api-function
+|===
+|Name |Signature |Returns |Header |Description
+
+|`command_execute` |command_result command_execute(command_context *context, const command_line *line) |command_result |include/command.h |Runs a parsed command against the given context and returns whether the session should continue or quit.
+|`command_line_free` |void command_line_free(command_line *line) |void |include/command.h |Releases the memory held by a command_line structure.
+|`command_parse` |kv_status command_parse(const char *input, command_line *line) |kv_status |include/command.h |Parses a raw input string into a command_line structure.
+|`kv_capacity` |size_t kv_capacity(const kv_store *store) |size_t |include/kvstore.h |Returns the current capacity of the store.
+|`kv_clear` |void kv_clear(kv_store *store) |void |include/kvstore.h |Removes all entries from the store.
+|`kv_count` |size_t kv_count(const kv_store *store) |size_t |include/kvstore.h |Returns the number of entries currently stored.
+|`kv_create` |kv_store *kv_create(size_t initial_capacity) |kv_store * |include/kvstore.h |Creates a new key-value store with the given initial capacity.
+|`kv_delete` |kv_status kv_delete(kv_store *store, const char *key) |kv_status |include/kvstore.h |Removes the entry for the given key from the store.
+|`kv_destroy` |void kv_destroy(kv_store *store) |void |include/kvstore.h |Frees a key-value store and its resources.
+|`kv_exists` |int kv_exists(const kv_store *store, const char *key) |int |include/kvstore.h |Checks whether the given key is present in the store.
+|`kv_foreach` |int kv_foreach(const kv_store *store, kv_visitor visitor, void *context) |int |include/kvstore.h |Calls a visitor function for each key-value pair in the store.
+|`kv_get` |kv_status kv_get(const kv_store *store, const char *key, const char **value) |kv_status |include/kvstore.h |Retrieves the value associated with the given key from the store.
+|`kv_load` |kv_status kv_load(kv_store *store, const char *path) |kv_status |include/persist.h |Loads key-value store contents from the file at the given path into the store.
+|`kv_rename` |kv_status kv_rename(kv_store *store, const char *old_key, const char *new_key) |kv_status |include/kvstore.h |Renames an existing key to a new key in the store.
+|`kv_save` |kv_status kv_save(const kv_store *store, const char *path) |kv_status |include/persist.h |Saves the contents of a key-value store to the file at the given path.
+|`kv_set` |kv_status kv_set(kv_store *store, const char *key, const char *value) |kv_status |include/kvstore.h |Stores a value under the given key in the key-value store.
+|`kv_status_message` |const char *kv_status_message(kv_status status) |const char * |include/kvstore.h |Returns a human-readable message describing a status code.
+|`kv_touch` |kv_status kv_touch(kv_store *store, const char *key, int *created) |kv_status |include/kvstore.h |Creates the key with an empty value when it is missing, and reports whether it was created.
+|===
+// docnevis:end
+
+== Internals
+
+The store's internals aren't shown on this page. The headers only reveal two things: the store is created with an `initial_capacity`, and its current capacity can be read with `kv_capacity`, separately from `kv_count`. They don't describe how the table is laid out or when and how it grows.
+
+The command layer, in `include/command.h`, sits on top of the store API. `command_parse` turns an input string into a `command_line`, which holds `argc`, an `argv` array of up to `COMMAND_MAX_ARGS` (8) entries, and a `buffer`. It returns a `kv_status`. Call `command_line_free` to release the resources a `command_line` holds.
+
+`command_execute` runs a parsed line against a `command_context`. The context holds the `kv_store *` to operate on, a `default_path` (presumably used by save and load), and a `FILE *out` for output. It returns `COMMAND_CONTINUE` or `COMMAND_QUIT`, which tells the caller whether to keep reading commands.

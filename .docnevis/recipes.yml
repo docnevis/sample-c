@@ -1,0 +1,112 @@
+# DocNevis recipes: search rules written by AI and accepted only after they
+# reproduced the AI's verified facts exactly.
+# Re-learn with `docnevis recipes learn`.
+version: 1
+recipes:
+- fact_type: public_api_function
+  glob: include/**/*.h
+  pattern: '^(?P<signature>(?P<return_type>(?:const )?\w+(?: ?\*+)?)(?: |(?<=\*))(?P<name>\w+)\([^()]*\))\s*;'
+  exclude:
+    return_type: (?:static|typedef|return|extern)\b.*
+  written_by: claude-opus-5-5
+  verified:
+    commit: 179db6af00420010a522d7a764b2fb2d5b9f3e6d
+    facts: 16
+    date: '2026-10-31'
+- fact_type: public_type
+  glob: include/**/*.h
+  pattern: ^typedef (?P<kind>enum|struct)(?:[ \t]+\w+)?\s*\{[^}]*\}\s*(?P<name>\w+)\s*;
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 179db6af00420010a522d7a764b2fb2d5b9f3e6d
+    facts: 6
+    date: '2026-10-31'
+- fact_type: public_type
+  glob: include/**/*.h
+  pattern: ^(?P<kind>typedef)[ \t]+(?:struct|enum|union)[ \t]+\w+[ \t]+(?P<name>\w+)[ \t]*;
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 179db6af00420010a522d7a764b2fb2d5b9f3e6d
+    facts: 6
+    date: '2026-10-31'
+- fact_type: public_type
+  glob: include/**/*.h
+  pattern: ^(?P<kind>typedef)[ \t]+[^;(\n]*\([ \t]*\*[ \t]*(?P<name>\w+)[ \t]*\)[ \t]*\(
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 179db6af00420010a522d7a764b2fb2d5b9f3e6d
+    facts: 6
+    date: '2026-10-31'
+- fact_type: store_command
+  glob: src/**/*.c
+  pattern: ^[ \t]*\{"(?P<name>[A-Za-z_]+)",[ \t]*[^,\n]+,[ \t]*[^,\n]+,[ \t]*"[A-Za-z_]+ ?(?P<arguments>[^"\n]*)",[
+    \t]*\w+[ \t]*\},?
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 179db6af00420010a522d7a764b2fb2d5b9f3e6d
+    facts: 12
+    date: '2026-10-31'
+- fact_type: cli_usage
+  glob: src/main.c
+  pattern: strcmp\(argv\[\d+\],\s*"(?P<name>-[^"]+)"\)
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 179db6af00420010a522d7a764b2fb2d5b9f3e6d
+    facts: 3
+    date: '2026-10-31'
+- fact_type: cli_usage
+  glob: src/main.c
+  pattern: ^\s*(?:const\s+)?char\s*\*\s*(?P<name>\w+)\s*=\s*argc\s*[=><!]=?\s*\d+\s*\?\s*argv\[\d+\]\s*:\s*(?P<default>\w+)\s*;
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 179db6af00420010a522d7a764b2fb2d5b9f3e6d
+    facts: 3
+    date: '2026-10-31'
+- fact_type: persistence_format
+  glob: src/**/*.c
+  pattern: ^(?:static )?\w+ \*?(?P<name>\w+)\([^)\n]*\)\n\{
+  exclude:
+    name: copy_\w+
+  written_by: claude-opus-5-5
+  verified:
+    commit: 179db6af00420010a522d7a764b2fb2d5b9f3e6d
+    facts: 10
+    date: '2026-10-31'
+- fact_type: persistence_format
+  glob: src/**/*.c
+  pattern: ^#define (?P<name>[A-Z][A-Z0-9_]*)[ \t]+"?(?P<format>[^"\n]*[^"\s])"?[ \t]*$
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 179db6af00420010a522d7a764b2fb2d5b9f3e6d
+    facts: 10
+    date: '2026-10-31'
+- fact_type: make_target
+  glob: Makefile
+  pattern: ^(?P<name>[A-Za-z_][A-Za-z0-9_]*)[ \t]*\?=[ \t]*(?P<default>[^\n]*?)[ \t]*$
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 179db6af00420010a522d7a764b2fb2d5b9f3e6d
+    facts: 5
+    date: '2026-10-31'
+- fact_type: make_target
+  glob: Makefile
+  pattern: ^(?P<name>[a-z][a-z0-9_-]*)(?P<default>):(?![:=])
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 179db6af00420010a522d7a764b2fb2d5b9f3e6d
+    facts: 5
+    date: '2026-10-31'
+no_facts:
+  store_command:
+  - include/command.h
+  persistence_format:
+  - include/persist.h
